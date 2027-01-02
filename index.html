@@ -129,14 +129,14 @@ const CONFIG = {
   scriptUrl: "https://script.google.com/macros/s/AKfycbzf2E7Zlvf6HU-4jVyyj5reyw_6NWmnrqNTF4rw8QI0-bu3bADcm3CyxHqeqxJQ4zqaXQ/exec",
   surveyId: "mw-survey",
   draftKey: "mw-survey_v0.41", // 未送出進度的儲存名稱；題號意思改變時要換新
-  version: "v0.42-prototype",
+  version: "v0.43",
   scaleLayout: "slider-h", // 所有量表題的預設呈現方式：橫向拉桿
-  // 金額題的貨幣：先依「語言」假設國籍（英文版假設為菲律賓）。試算表會另存「題號_cur」記錄用了哪種貨幣
+  // 金額題的貨幣：先依「語言」假設國籍（英文／他加祿語雙語版與他加祿語版假設為菲律賓；單純英文版不假設）。試算表會另存「題號_cur」記錄用了哪種貨幣
   currency: {
     id: { code: "IDR", unit: "Rupiah (Rp)", locale: "id-ID" },
     vi: { code: "VND", unit: "đồng (VND)", locale: "vi-VN" },
     en: { code: "PHP", unit: "Philippine peso (₱)", locale: "en-US" },
-    eng: { code: "PHP", unit: "Philippine peso (₱)", locale: "en-US" },
+    eng: { code: "UNSPECIFIED", unit: "", locale: "en-US" }, // 單純英文版不假設國籍：不顯示單位，A12_cur 記 UNSPECIFIED
     tl: { code: "PHP", unit: "Piso (₱)", locale: "en-US" },
     th: { code: "THB", unit: "บาท (THB)", locale: "th-TH" }
   },
@@ -153,6 +153,7 @@ const CONFIG = {
   //   新代號←舊代號（原題號）：B01←B07(3)、B02←B06(4)、B03←B08(6)、B04←B09(7)、B05←B03(9)、B06←B04(10)、B07←B01(11)、B08←B02(13)、B09←B05(14)、B10←B12(15)、B11←B10(17)、B12←B11(18)
   //   v0.40 以前的 B 欄資料題意不同，不可直接合併。draftKey 換新，避免舊版未填完的 B 題答案套到新題號
   // v0.42（12/31）：C5 刪除各語言題目裡的括號舉例（提款卡和密碼）；選項與代號不變
+  // v0.43（2027/1/3）：單純英文版（eng）A12 答欄後面不再顯示 Philippine peso (₱)，A12_cur 由 PHP 改記 UNSPECIFIED；題目文字與其他語言不變
   // 語言：新增語言時，在這裡加一行，並在下面每段文字補上該語言（沒補的會先顯示英文）
   languages: [
     { code: "id", name: "Bahasa Indonesia" },
@@ -672,7 +673,7 @@ function renderItem(item) {
       } });
     inp.value = (v0 === undefined || v0 === "") ? "" : fmt(v0);
     card.append(el("label", { class: "q", for: "in-" + item.id }, bi(t(item.label))), hint,
-      el("div", { class: "num-row" }, inp, el("span", { class: "unit", text: cur.unit })));
+      el("div", { class: "num-row" }, inp, cur.unit ? el("span", { class: "unit", text: cur.unit }) : null));
   } else if (item.type === "number") {
     const err = el("div", { class: "err", text: numError(item) ? ui("numRange", { min: item.min, max: item.max }) : "" });
     card.append(el("label", { class: "q", for: "in-" + item.id }, bi(t(item.label))), hint,
